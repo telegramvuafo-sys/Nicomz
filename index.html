@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ContasMZ — Marketplace de Contas</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0C0C0F; --bg2:#131318; --bg3:#1A1A22;
+  --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.12);
+  --accent:#6C63FF; --accent2:#FF5E84; --gold:#FFB547;
+  --green:#2ECC71; --red:#FF4757;
+  --text:#F0F0F5; --text2:#8888A0; --text3:#555568;
+  --font-h:'Syne',sans-serif; --font-b:'DM Sans',sans-serif; --r:14px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--font-b);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:var(--accent);border-radius:10px;}
+
+.screen{display:none;position:relative;z-index:1;min-height:100vh;}
+.screen.active{display:block;}
+
+.nav{position:sticky;top:0;z-index:100;background:rgba(12,12,15,0.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 1.25rem;height:56px;display:flex;align-items:center;justify-content:space-between;}
+.nav-logo{font-family:var(--font-h);font-size:18px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:.65rem 1.25rem;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;border:none;font-family:var(--font-b);transition:all .18s;white-space:nowrap;}
+.btn:active{transform:scale(.97);}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border2);}
+.btn-ghost:hover{background:var(--bg3);color:var(--text);}
+.btn-accent{background:var(--accent);color:white;box-shadow:0 4px 20px rgba(108,99,255,.35);}
+.btn-accent:hover{background:#7A72FF;}
+.btn-pink{background:var(--accent2);color:white;}
+.btn-pink:hover{background:#FF7296;}
+.btn-gold{background:var(--gold);color:#1A1400;}
+.btn-gold:hover{background:#FFC060;}
+.btn-green{background:var(--green);color:white;}
+.btn-red{background:var(--red);color:white;}
+.btn-full{width:100%;}
+.btn-sm{padding:.4rem .85rem;font-size:13px;border-radius:8px;}
+
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:1.1rem 1.25rem;margin-bottom:.85rem;}
+
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;letter-spacing:.04em;padding:3px 9px;border-radius:20px;text-transform:uppercase;}
+.tag-tiktok{background:rgba(0,0,0,.6);color:white;border:1px solid #333;}
+.tag-ig{background:linear-gradient(135deg,#833AB4,#E1306C,#F77737);color:white;}
+.tag-fb{background:#1877F2;color:white;}
+.tag-yt{background:#FF0000;color:white;}
+.tag-tw{background:#000;color:white;border:1px solid #333;}
+.tag-ff{background:linear-gradient(135deg,#FF6B00,#FFD700);color:#1A0A00;}
+.tag-pending{background:rgba(255,181,71,.15);color:var(--gold);}
+.tag-approved{background:rgba(46,204,113,.15);color:var(--green);}
+.tag-rejected{background:rgba(255,71,87,.15);color:var(--red);}
+.tag-sold{background:rgba(136,136,160,.15);color:var(--text2);}
+
+input,select,textarea{width:100%;padding:.75rem 1rem;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;color:var(--text);font-size:14px;font-family:var(--font-b);outline:none;transition:border-color .2s;}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);}
+textarea{resize:none;min-height:90px;}
+select option{background:var(--bg3);}
+.input-group{margin-bottom:.85rem;}
+.input-label{font-size:12px;font-weight:500;color:var(--text2);margin-bottom:5px;display:block;letter-spacing:.04em;text-transform:uppercase;}
+
+/* IMAGE UPLOAD */
+.img-upload-box{border:2px dashed var(--border2);border-radius:12px;padding:1.5rem;text-align:center;cursor:pointer;transition:border-color .2s;position:relative;}
+.img-upload-box:hover{border-color:var(--accent);}
+.img-upload-box input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.img-previews{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:.75rem;}
+.img-preview{aspect-ratio:1;border-radius:8px;object-fit:cover;width:100%;}
+
+/* ACCOUNT CARD WITH MULTIPLE IMAGES LIBERTY */
+.acc-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:.85rem;transition:border-color .2s,transform .2s;}
+.acc-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.acc-gallery{position:relative;background:var(--bg3);padding:.5rem;}
+.acc-main-img-wrap{width:100%;height:180px;border-radius:10px;overflow:hidden;position:relative;background:var(--bg);}
+.acc-main-img-wrap img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;}
+.acc-thumbs-list{display:flex;gap:6px;margin-top:6px;overflow-x:auto;scrollbar-width:none;}
+.acc-thumbs-list::-webkit-scrollbar{display:none;}
+.acc-thumb{width:50px;height:50px;border-radius:6px;object-fit:cover;cursor:pointer;border:2px solid transparent;flex-shrink:0;transition:all .15s;}
+.acc-thumb.active{border-color:var(--accent);}
+.acc-platform-badge{position:absolute;top:8px;left:8px;z-index:2;}
+
+.acc-card-body{padding:.9rem 1rem;}
+.acc-desc{font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:.75rem;}
+.acc-stats{display:flex;gap:12px;margin-bottom:.75rem;}
+.acc-stat{flex:1;background:var(--bg3);border-radius:8px;padding:.5rem;text-align:center;}
+.acc-stat-num{font-family:var(--font-h);font-size:14px;font-weight:700;}
+.acc-stat-lbl{font-size:10px;color:var(--text2);margin-top:1px;}
+.acc-footer{display:flex;align-items:center;justify-content:space-between;}
+
+/* HERO */
+.hero{padding:2.5rem 1.5rem 1.5rem;text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-60px;left:50%;transform:translateX(-50%);width:300px;height:300px;background:radial-gradient(circle,rgba(108,99,255,.15) 0%,transparent 70%);pointer-events:none;}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(108,99,255,.12);border:1px solid rgba(108,99,255,.3);color:#A099FF;font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;margin-bottom:1.2rem;letter-spacing:.04em;}
+.hero h1{font-family:var(--font-h);font-size:clamp(1.8rem,7vw,2.8rem);font-weight:800;line-height:1.1;letter-spacing:-.03em;margin-bottom:.75rem;}
+.hero h1 span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero-sub{font-size:14px;color:var(--text2);line-height:1.65;max-width:320px;margin:0 auto 1.5rem;}
+
+.filters{display:flex;gap:6px;overflow-x:auto;padding:0 1.25rem .75rem;scrollbar-width:none;}
+.filters::-webkit-scrollbar{display:none;}
+.filter-btn{flex-shrink:0;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text2);font-family:var(--font-b);transition:all .15s;}
+.filter-btn.active,.filter-btn:hover{background:var(--accent);color:white;border-color:var(--accent);}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);align-items:flex-end;justify-content:center;}
+.modal-overlay.open{display:flex;animation:fadeIn .2s ease;}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:20px 20px 0 0;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;animation:slideUp .3s cubic-bezier(.34,1.56,.64,1);}
+.modal-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:.85rem auto 0;}
+.modal-header{padding:1rem 1.25rem .5rem;display:flex;align-items:center;justify-content:space-between;}
+.modal-title{font-family:var(--font-h);font-size:17px;font-weight:700;}
+.modal-close{background:var(--bg3);border:none;color:var(--text2);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{color:var(--text);}
+.modal-body{padding:1rem 1.25rem 2rem;}
+
+/* LIGHTBOX FOR PHOTOS LIBERTY */
+.lightbox{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.95);align-items:center;justify-content:center;padding:1rem;}
+.lightbox.open{display:flex;}
+.lightbox-img{max-width:100%;max-height:85vh;object-fit:contain;border-radius:8px;}
+.lightbox-close{position:absolute;top:20px;right:20px;background:rgba(255,255,255,0.1);color:white;border:none;width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+
+/* PAY */
+.pay-option{background:var(--bg3);border:1.5px solid var(--border2);border-radius:12px;padding:1rem;cursor:pointer;transition:all .15s;margin-bottom:.75rem;}
+.pay-option:hover,.pay-option.selected{border-color:var(--accent);background:rgba(108,99,255,.08);}
+.pay-option-top{display:flex;align-items:center;gap:10px;margin-bottom:.5rem;}
+.pay-logo{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.pay-name{font-weight:600;font-size:15px;}
+.pay-number{font-size:15px;font-weight:700;letter-spacing:.05em;color:var(--gold);}
+.pay-steps{font-size:13px;color:var(--text2);line-height:1.6;}
+
+/* STEPS */
+.steps{display:flex;flex-direction:column;gap:.75rem;}
+.step{display:flex;gap:12px;align-items:flex-start;}
+.step-num{width:26px;height:26px;border-radius:50%;background:rgba(108,99,255,.2);color:var(--accent);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.step-text{font-size:13px;color:var(--text2);line-height:1.55;padding-top:3px;}
+.step-text strong{color:var(--text);}
+
+/* ADMIN */
+.admin-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.25rem;}
+.admin-stat{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1rem;text-align:center;}
+.admin-stat-num{font-family:var(--font-h);font-size:26px;font-weight:800;}
+.admin-stat-lbl{font-size:12px;color:var(--text2);margin-top:2px;}
+
+.pending-card{background:var(--bg2);border:1px solid rgba(255,181,71,.2);border-radius:var(--r);overflow:hidden;margin-bottom:1rem;}
+.pending-header{padding:.85rem 1rem;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+.pending-body{padding:.85rem 1rem;}
+.pf{margin-bottom:.6rem;}
+.pf-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;}
+.pf-value{font-size:14px;color:var(--text);}
+.pf-secret{font-size:14px;color:var(--accent2);font-weight:600;}
+.pending-imgs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:.85rem;}
+.pending-imgs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:pointer;}
+.pending-actions{display:flex;gap:8px;padding:.75rem 1rem;border-top:1px solid var(--border);background:rgba(0,0,0,0.15);}
+
+.nav-tabs{display:flex;background:var(--bg3);border-radius:10px;padding:3px;margin-bottom:1rem;}
+.nav-tab{flex:1;padding:7px;text-align:center;font-size:13px;font-weight:500;border-radius:8px;cursor:pointer;color:var(--text2);border:none;background:transparent;font-family:var(--font-b);transition:all .15s;}
+.nav-tab.active{background:var(--bg2);color:var(--text);border:1px solid var(--border2);}
+
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(80px);background:#1E1E2E;border:1px solid var(--border2);color:var(--text);padding:.65rem 1.3rem;border-radius:20px;font-size:14px;transition:transform .3s;z-index:9999;white-space:nowrap;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,.4);}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+.info-box{background:rgba(108,99,255,.08);border:1px solid rgba(108,99,255,.2);border-radius:10px;padding:.85rem 1rem;font-size:13px;color:#A099FF;line-height:1.6;margin-bottom:1rem;}
+.warn-box{background:rgba(255,181,71,.08);border:1px solid rgba(255,181,71,.2);border-radius:10px;padding:.85rem 1rem;font-size:13px;color:var(--gold);line-height:1.6;margin-bottom:1rem;}
+
+.content-wrap{padding:1rem 1.25rem 4rem;max-width:480px;margin:0 auto;}
+.section-title{font-family:var(--font-h);font-size:16px;font-weight:700;margin-bottom:.75rem;}
+.empty{text-align:center;padding:3rem 1.5rem;color:var(--text3);}
+.empty-icon{font-size:2.5rem;margin-bottom:.75rem;}
+
+.acc-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.ai-tiktok{background:linear-gradient(135deg,#010101,#333);}
+.ai-ig{background:linear-gradient(135deg,#833AB4,#E1306C,#F77737);}
+.ai-fb{background:#1877F2;}
+.ai-yt{background:#FF0000;}
+.ai-tw{background:#000;border:1px solid #333;}
+.ai-ff{background:linear-gradient(135deg,#FF6B00,#FFD700);}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- ══ VISUALIZADOR EXPANDIDO DE FOTOS (LIGHTBOX) ══ -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close">✕</button>
+  <img src="" class="lightbox-img" id="lightbox-img" onclick="event.stopPropagation()">
+</div>
+
+<!-- ══ MODAL: VENDER CONTA ══ -->
+<div class="modal-overlay" id="modal-submit">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">📤 Vender conta</div>
+      <button class="modal-close" onclick="closeModal('modal-submit')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="warn-box">
+        ⚠️ <strong>Não colocas o teu contacto aqui.</strong> O gestor faz a mediação. O teu número só é visto pelo admin — nunca aparece no site.
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">Plataforma / Jogo</label>
+        <select id="sub-platform">
+          <option value="ff">🔥 Free Fire</option>
+          <option value="tiktok">🎵 TikTok</option>
+          <option value="ig">📸 Instagram</option>
+          <option value="fb">👥 Facebook</option>
+          <option value="yt">▶️ YouTube</option>
+          <option value="tw">🐦 X (Twitter)</option>
+        </select>
+      </div>
+
+      <div class="input-group" id="group-username">
+        <label class="input-label">Nome de utilizador / ID da conta</label>
+        <input type="text" id="sub-username" placeholder="ex: @minhacontafix ou ID: 123456789">
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">Seguidores / Nível da conta</label>
+        <input type="text" id="sub-followers" placeholder="ex: 15.000 seguidores ou Nível 80 Diamante">
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">Publicações / Skins / Personagens</label>
+        <input type="text" id="sub-extras" placeholder="ex: 230 posts ou 15 skins raras">
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">Descrição pública da conta</label>
+        <textarea id="sub-desc" placeholder="Descreve a conta sem dar os dados de acesso. Ex: conta com muito engajamento, nicho de humor..."></textarea>
+        <div style="font-size:12px;color:var(--text3);margin-top:4px;">Esta descrição fica visível a toda a gente. Não colocas login nem palavra-passe aqui!</div>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">📸 Fotos da conta (obrigatório — podes meter várias)</label>
+        <div class="img-upload-box" onclick="document.getElementById('sub-imgs').click()">
+          <input type="file" id="sub-imgs" accept="image/*" multiple onchange="previewImgs(this)" style="display:none">
+          <div style="font-size:2rem;margin-bottom:.5rem;">📷</div>
+          <div style="font-size:14px;color:var(--text2);">Clica para adicionar fotos</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:4px;">Screenshots do perfil, stats, skins, etc.</div>
+        </div>
+        <div class="img-previews" id="img-previews"></div>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">Preço que queres (MT)</label>
+        <input type="number" id="sub-price" placeholder="ex: 1500" min="50">
+      </div>
+
+      <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:1rem;margin-bottom:1rem;">
+        <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.75rem;">🔒 Dados privados — só o admin vê</div>
+        <div class="input-group" style="margin-bottom:.75rem;">
+          <label class="input-label">Login / Email da conta</label>
+          <input type="text" id="sub-login" placeholder="Email ou utilizador de acesso">
+        </div>
+        <div class="input-group" style="margin-bottom:.75rem;">
+          <label class="input-label">Palavra-passe da conta</label>
+          <input type="text" id="sub-pass" placeholder="Palavra-passe actual">
+        </div>
+        <div class="input-group" style="margin-bottom:0;">
+          <label class="input-label">Teu número M-Pesa / e-Mola (para receber)</label>
+          <input type="text" id="sub-phone" placeholder="ex: 84XXXXXXX ou 87XXXXXXX">
+        </div>
+      </div>
+
+      <div class="info-box" style="margin-bottom:1rem;">
+        💰 Comissão do site: <strong>20%</strong>. Se venderes por MT 1.000, recebes MT 800.
+      </div>
+
+      <button class="btn btn-accent btn-full" onclick="submitAccount()">
+        Enviar para aprovação do admin
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: COMPRAR ══ -->
+<div class="modal-overlay" id="modal-buy">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title" id="buy-title">💳 Comprar conta</div>
+      <button class="modal-close" onclick="closeModal('modal-buy')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="card" style="margin-bottom:1rem;">
+        <div style="display:flex;gap:10px;align-items:center;">
+          <div class="acc-icon" id="buy-icon">🔥</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:600;font-size:15px;" id="buy-acc-name">conta</div>
+            <div style="font-size:13px;color:var(--text2);" id="buy-acc-meta"></div>
+          </div>
+          <div style="font-family:var(--font-h);font-size:18px;font-weight:800;color:var(--gold);flex-shrink:0;" id="buy-price">MT 0</div>
+        </div>
+      </div>
+
+      <div class="steps" style="margin-bottom:1.25rem;">
+        <div class="step"><div class="step-num">1</div><div class="step-text">Escolhe como vais pagar abaixo</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-text">Envia <strong id="buy-amount">MT 0</strong> para o número indicado</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-text">Tira o <strong>print/screenshot</strong> do pagamento</div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-text">Envia o print no WhatsApp → <strong>871 704 134</strong></div></div>
+        <div class="step"><div class="step-num">5</div><div class="step-text">Recebes os dados de acesso à conta após confirmação</div></div>
+      </div>
+
+      <div class="pay-option selected" onclick="selectPay(this)">
+        <div class="pay-option-top">
+          <div class="pay-logo" style="background:#E53935;">💳</div>
+          <div><div class="pay-name">M-Pesa</div><div class="pay-number">850 444 655</div></div>
+        </div>
+        <div class="pay-steps">Abre o M-Pesa → Enviar Dinheiro → digita o número → envia o valor → confirma com PIN</div>
+      </div>
+
+      <div class="pay-option" onclick="selectPay(this)">
+        <div class="pay-option-top">
+          <div class="pay-logo" style="background:#1565C0;">📱</div>
+          <div><div class="pay-name">e-Mola</div><div class="pay-number">871 704 134</div></div>
+        </div>
+        <div class="pay-steps">Abre o e-Mola → Transferir → digita o número → envia o valor → confirma com PIN</div>
+      </div>
+
+      <a id="buy-wa-btn" href="#" target="_blank" class="btn btn-accent btn-full" style="text-decoration:none;margin-top:.5rem;">
+        📱 Já paguei — Enviar print no WhatsApp
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: ADMIN LOGIN ══ -->
+<div class="modal-overlay" id="modal-admin-login">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">🛡️ Área do Admin</div>
+      <button class="modal-close" onclick="closeModal('modal-admin-login')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="input-group">
+        <label class="input-label">Senha</label>
+        <input type="password" id="admin-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')adminLogin()">
+      </div>
+      <button class="btn btn-accent btn-full" onclick="adminLogin()">Entrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════
+     SCREEN: LOJA
+════════════════════════════ -->
+<div class="screen active" id="screen-shop">
+  <div class="nav">
+    <div class="nav-logo">ContasMZ</div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-ghost btn-sm" onclick="openModal('modal-admin-login')">Admin</button>
+      <button class="btn btn-pink btn-sm" onclick="openModal('modal-submit')">+ Vender</button>
+    </div>
+  </div>
+
+  <div style="max-width:480px;margin:0 auto;">
+    <div class="hero">
+      <div class="hero-badge">🔥 Marketplace Moçambique</div>
+      <h1>Compra e vende<br><span>contas & jogos</span></h1>
+      <p class="hero-sub">Free Fire, TikTok, Instagram e mais. Todas aprovadas pelo admin. Pagamento seguro via M-Pesa.</p>
+      <button class="btn btn-accent" onclick="openModal('modal-submit')" style="margin-right:8px;">Vender conta</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('listings').scrollIntoView({behavior:'smooth'})">Ver contas</button>
+    </div>
+
+    <div class="content-wrap" style="padding-top:0;" id="listings">
+      <div class="card" style="border-color:rgba(108,99,255,.25);margin-bottom:1.25rem;">
+        <div style="font-family:var(--font-h);font-size:14px;font-weight:700;margin-bottom:.65rem;color:#A099FF;">Como funciona</div>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-text"><strong>Vendedor</strong> publica a conta com fotos (sem contacto)</div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-text"><strong>Admin</strong> aprova ou rejeita</div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-text"><strong>Comprador</strong> paga via M-Pesa ou e-Mola ao admin</div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-text"><strong>Admin</strong> entrega os dados de acesso ao comprador</div></div>
+          <div class="step"><div class="step-num">5</div><div class="step-text"><strong>Vendedor</strong> recebe (menos 20% de comissão)</div></div>
+        </div>
+      </div>
+
+      <div class="section-title">Contas disponíveis</div>
+      <div class="filters" style="padding:0;margin-bottom:.85rem;">
+        <button class="filter-btn active" onclick="filterAccs('all',this)">Todas</button>
+        <button class="filter-btn" onclick="filterAccs('ff',this)">🔥 Free Fire</button>
+        <button class="filter-btn" onclick="filterAccs('tiktok',this)">🎵 TikTok</button>
+        <button class="filter-btn" onclick="filterAccs('ig',this)">📸 Instagram</button>
+        <button class="filter-btn" onclick="filterAccs('fb',this)">👥 Facebook</button>
+        <button class="filter-btn" onclick="filterAccs('yt',this)">▶️ YouTube</button>
+      </div>
+      <div id="acc-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════
+     SCREEN: ADMIN
+════════════════════════════ -->
+<div class="screen" id="screen-admin">
+  <div class="nav">
+    <div class="nav-logo">Admin Panel</div>
+    <button class="btn btn-ghost btn-sm" onclick="adminLogout()">Sair</button>
+  </div>
+  <div style="max-width:480px;margin:0 auto;">
+    <div class="content-wrap">
+      <div class="admin-stats" id="admin-stats-grid"></div>
+      <div class="nav-tabs">
+        <button class="nav-tab active" onclick="adminTab(this,'pending')">⏳ Pendentes</button>
+        <button class="nav-tab" onclick="adminTab(this,'approved')">✅ Aprovadas</button>
+        <button class="nav-tab" onclick="adminTab(this,'sold')">💰 Vendidas</button>
+      </div>
+      <div id="admin-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ADMIN_PASSWORD = "domingos2025";
+const WA_NUMBER = "258871704134";
+const COMMISSION = 0.20;
+const STORE_KEY = 'contasmz_v2';
+
+const PLATFORM_ICONS = {tiktok:'🎵',ig:'📸',fb:'👥',yt:'▶️',tw:'🐦',ff:'🔥'};
+const PLATFORM_NAMES = {tiktok:'TikTok',ig:'Instagram',fb:'Facebook',yt:'YouTube',tw:'X (Twitter)',ff:'Free Fire'};
+const PLATFORM_CLASSES = {tiktok:'ai-tiktok',ig:'ai-ig',fb:'ai-fb',yt:'ai-yt',tw:'ai-tw',ff:'ai-ff'};
+
+let currentFilter = 'all';
+let adminCurrentTab = 'pending';
+let imgDataURLs = [];
+
+function getAccounts(){try{return JSON.parse(localStorage.getItem(STORE_KEY)||'[]');}catch(e){return[];}}
+function saveAccounts(a){localStorage.setItem(STORE_KEY,JSON.stringify(a));}
+
+function seedIfEmpty(){
+  if(getAccounts().length>0)return;
+  saveAccounts([
+    {id:1,platform:'ff',username:'ID: 987654321',followers:'Nível 80 Diamante',extras:'22 skins raras + 5 personagens',desc:'Conta de Free Fire com muito diamante, skins raras e personagens desbloqueados. Boa conta para quem quer começar forte!',price:3500,status:'approved',ts:Date.now()-86400000,
+     imgs:['https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=400&q=80','https://images.unsplash.com/photo-1552820728-8b83bb6b773f?auto=format&fit=crop&w=400&q=80'],
+     login:'exemplo@gmail.com',loginpass:'senha123',phone:'84XXXXXXX'},
+    {id:2,platform:'tiktok',username:'@trendmz_oficial',followers:'45.000 seguidores',extras:'312 publicações',desc:'Conta de humor e entretenimento. Público moçambicano, muito engajamento. Cresce rapidamente.',price:2500,status:'approved',ts:Date.now()-43200000,
+     imgs:['https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&w=400&q=80'],
+     login:'trendmz@gmail.com',loginpass:'pass456',phone:'87XXXXXXX'},
+    {id:4,platform:'ff',username:'ID: 123456789',followers:'Nível 65 Ouro',extras:'8 skins + 3 personagens',desc:'Conta de Free Fire boa para iniciantes. Várias skins e personagens desbloqueados.',price:800,status:'pending',ts:Date.now()-3600000,
+     imgs:['https://images.unsplash.com/photo-1560253023-3ec5d502959f?auto=format&fit=crop&w=400&q=80'],
+     login:'contaff@gmail.com',loginpass:'ff2024',phone:'87XXXXXXX'},
+  ]);
+}
+
+// ── IMAGE PREVIEW ──
+function previewImgs(input){
+  imgDataURLs=[];
+  const prev=document.getElementById('img-previews');
+  prev.innerHTML='';
+  const files=Array.from(input.files).slice(0,6);
+  files.forEach(file=>{
+    const r=new FileReader();
+    r.onload=e=>{
+      imgDataURLs.push(e.target.result);
+      const img=document.createElement('img');
+      img.src=e.target.result;
+      img.className='img-preview';
+      prev.appendChild(img);
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+// ── LIGHTBOX LIBERTY FOR ALL PHOTOS ──
+function openLightbox(src){
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lightbox-img');
+  lbImg.src = src;
+  lb.classList.add('open');
+}
+function closeLightbox(){
+  document.getElementById('lightbox').classList.remove('open');
+}
+
+// ── INTERACTIVE THUMBNAIL SWITCHER ──
+function changeMainImg(cardId, src, thumbEl) {
+  const mainImg = document.getElementById(`main-img-${cardId}`);
+  if(mainImg) mainImg.src = src;
+  
+  // Update active border style
+  const container = thumbEl.parentElement;
+  container.querySelectorAll('.acc-thumb').forEach(t => t.classList.remove('active'));
+  thumbEl.classList.add('active');
+}
+
+// ── RENDER SHOP WITH FREEDOM OF MULTIPLE PHOTOS ──
+function renderShop(){
+  const accs=getAccounts().filter(a=>a.status==='approved');
+  const filtered=currentFilter==='all'?accs:accs.filter(a=>a.platform===currentFilter);
+  const list=document.getElementById('acc-list');
+  if(filtered.length===0){list.innerHTML='<div class="empty"><div class="empty-icon">🔍</div>Sem contas nesta categoria ainda</div>';return;}
+
+  list.innerHTML=filtered.map(a=>{
+    const imgs=a.imgs||[];
+    let galleryHtml='';
+    
+    if(imgs.length===0){
+      galleryHtml=`<div class="acc-main-img-wrap" style="display:flex;align-items:center;justify-content:center;font-size:3rem;">${PLATFORM_ICONS[a.platform]}</div>`;
+    } else {
+      galleryHtml = `
+      <div class="acc-gallery">
+        <div class="acc-platform-badge"><span class="tag tag-${a.platform}">${PLATFORM_NAMES[a.platform]}</span></div>
+        <div class="acc-main-img-wrap">
+          <img id="main-img-${a.id}" src="${imgs[0]}" alt="ContaMZ" onclick="openLightbox(this.src)">
+        </div>
+        ${imgs.length > 1 ? `
+          <div class="acc-thumbs-list">
+            ${imgs.map((imgUrl, index) => `
+              <img src="${imgUrl}" class="acc-thumb ${index===0?'active':''}" onclick="event.stopPropagation(); changeMainImg(${a.id}, '${imgUrl}', this)">
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>`;
+    }
+
+    return `
+    <div class="acc-card">
+      ${galleryHtml}
+      <div class="acc-card-body" onclick="openBuy(${a.id})">
+        <div class="acc-desc" style="cursor:pointer;">${escHtml(a.desc).slice(0,120)}${a.desc.length>120?'...':''}</div>
+        <div class="acc-stats" style="cursor:pointer;">
+          <div class="acc-stat"><div class="acc-stat-num">${escHtml(a.followers).split(' ')[0]}</div><div class="acc-stat-lbl">${a.platform==='ff'?'Nível':'Seguidores'}</div></div>
+          <div class="acc-stat"><div class="acc-stat-num">${escHtml(a.extras||'—').split(' ')[0]}</div><div class="acc-stat-lbl">${a.platform==='ff'?'Skins':'Posts'}</div></div>
+          <div class="acc-stat"><div class="acc-stat-num" style="color:var(--gold);">MT ${Number(a.price).toLocaleString()}</div><div class="acc-stat-lbl">Preço</div></div>
+        </div>
+        <div class="acc-footer">
+          <div style="font-size:11px;color:var(--text3);">Toca nas fotos para expandir</div>
+          <button class="btn btn-gold btn-sm">Comprar →</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterAccs(f,btn){
+  currentFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderShop();
+}
+
+// ── BUY ──
+function openBuy(id){
+  const a=getAccounts().find(x=>x.id===id);
+  if(!a)return;
+  document.getElementById('buy-title').textContent='💳 Comprar '+PLATFORM_NAMES[a.platform];
+  const icon=document.getElementById('buy-icon');
+  icon.className='acc-icon '+PLATFORM_CLASSES[a.platform];
+  icon.textContent=PLATFORM_ICONS[a.platform];
+  document.getElementById('buy-acc-name').textContent=a.platform==='ff'?'Free Fire — '+a.followers:a.username;
+  document.getElementById('buy-acc-meta').textContent=a.extras||a.followers;
+  document.getElementById('buy-price').textContent='MT '+Number(a.price).toLocaleString();
+  document.getElementById('buy-amount').textContent='MT '+Number(a.price).toLocaleString();
+  const accName=a.platform==='ff'?'Free Fire ('+a.followers+')':a.username;
+  const msg=encodeURIComponent('Olá! Quero comprar a conta '+accName+' por MT '+a.price+'. Segue o comprovativo de pagamento.');
+  document.getElementById('buy-wa-btn').href='https://wa.me/'+WA_NUMBER+'?text='+msg;
+  document.querySelectorAll('.pay-option').forEach((o,i)=>o.classList.toggle('selected',i===0));
+  openModal('modal-buy');
+}
+
+function selectPay(el){
+  document.querySelectorAll('.pay-option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ── SUBMIT ──
+function submitAccount(){
+  const platform=document.getElementById('sub-platform').value;
+  const username=document.getElementById('sub-username').value.trim();
+  const followers=document.getElementById('sub-followers').value.trim();
+  const extras=document.getElementById('sub-extras').value.trim();
+  const desc=document.getElementById('sub-desc').value.trim();
+  const price=document.getElementById('sub-price').value;
+  const login=document.getElementById('sub-login').value.trim();
+  const loginpass=document.getElementById('sub-pass').value.trim();
+  const phone=document.getElementById('sub-phone').value.trim();
+
+  if(!followers||!desc||!price||!login||!loginpass||!phone){showToast('Preenche todos os campos!');return;}
+  if(imgDataURLs.length===0){showToast('Adiciona pelo menos 1 foto!');return;}
+
+  const accs=getAccounts();
+  accs.push({
+    id:Date.now(), platform, username, followers, extras,
+    desc, price:Number(price), login, loginpass, phone,
+    imgs:imgDataURLs, status:'pending', ts:Date.now()
+  });
+  saveAccounts(accs);
+
+  ['sub-username','sub-followers','sub-extras','sub-desc','sub-price','sub-login','sub-pass','sub-phone'].forEach(id=>document.getElementById(id).value='');
+  imgDataURLs=[];
+  document.getElementById('img-previews').innerHTML='';
+  document.getElementById('sub-imgs').value='';
+
+  closeModal('modal-submit');
+  showToast('✅ Enviado! O admin vai analisar em breve.');
+}
+
+// ── ADMIN ──
+function adminLogin(){
+  if(document.getElementById('admin-pass').value===ADMIN_PASSWORD){
+    closeModal('modal-admin-login');
+    showScreen('screen-admin');
+    renderAdmin();
+    showToast('Bem-vindo, Admin!');
+  } else {
+    showToast('Senha incorrecta!');
+  }
+}
+
+function adminLogout(){showScreen('screen-shop');}
+
+function adminTab(btn,tab){
+  adminCurrentTab=tab;
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderAdminList();
+}
+
+function renderAdmin(){
+  const accs=getAccounts();
+  const pending=accs.filter(a=>a.status==='pending').length;
+  const approved=accs.filter(a=>a.status==='approved').length;
+  const sold=accs.filter(a=>a.status==='sold').length;
+  const revenue=accs.filter(a=>a.status==='sold').reduce((s,a)=>s+a.price*COMMISSION,0);
+  document.getElementById('admin-stats-grid').innerHTML=`
+    <div class="admin-stat"><div class="admin-stat-num" style="color:var(--gold);">${pending}</div><div class="admin-stat-lbl">⏳ Pendentes</div></div>
+    <div class="admin-stat"><div class="admin-stat-num" style="color:var(--green);">${approved}</div><div class="admin-stat-lbl">✅ Aprovadas</div></div>
+    <div class="admin-stat"><div class="admin-stat-num" style="color:var(--accent2);">${sold}</div><div class="admin-stat-lbl">💰 Vendidas</div></div>
+    <div class="admin-stat"><div class="admin-stat-num" style="color:var(--gold);">MT ${revenue.toFixed(0)}</div><div class="admin-stat-lbl">Comissão total</div></div>`;
+  renderAdminList();
+}
+
+// ── RENDER ADMIN LIST WITH DELETE/DELETE OPTIONS ──
+function renderAdminList(){
+  const accs=getAccounts().filter(a=>a.status===adminCurrentTab).sort((a,b)=>b.ts-a.ts);
+  const list=document.getElementById('admin-list');
+  if(accs.length===0){list.innerHTML='<div class="empty"><div class="empty-icon">📭</div>Sem contas aqui</div>';return;}
+
+  list.innerHTML=accs.map(a=>`
+    <div class="pending-card">
+      <div class="pending-header">
+        <div class="acc-icon ${PLATFORM_CLASSES[a.platform]}">${PLATFORM_ICONS[a.platform]}</div>
+        <div style="flex:1;">
+          <div style="font-weight:600;font-size:14px;">${escHtml(a.username||PLATFORM_NAMES[a.platform])}</div>
+          <div style="font-size:12px;color:var(--text2);">${PLATFORM_NAMES[a.platform]} · ${timeAgo(a.ts)}</div>
+        </div>
+        <span class="tag tag-${a.status}">${a.status==='pending'?'Pendente':a.status==='approved'?'Aprovada':'Vendida'}</span>
+      </div>
+      <div class="pending-body">
+        ${(a.imgs||[]).length>0?`<div class="pending-imgs">${a.imgs.map(i=>`<img src="${i}" alt="foto" onclick="openLightbox(this.src)">`).join('')}</div>`:''}
+        <div class="pf"><div class="pf-label">Seguidores / Nível</div><div class="pf-value">${escHtml(a.followers)}</div></div>
+        <div class="pf"><div class="pf-label">Extras</div><div class="pf-value">${escHtml(a.extras||'—')}</div></div>
+        <div class="pf"><div class="pf-label">Preço pedido</div><div class="pf-value" style="color:var(--gold);font-weight:600;">MT ${Number(a.price).toLocaleString()}</div></div>
+        <div class="pf"><div class="pf-label">Comissão (20%)</div><div class="pf-value" style="color:var(--accent);">MT ${(a.price*COMMISSION).toFixed(0)}</div></div>
+        <div class="pf"><div class="pf-label">Vendedor recebe</div><div class="pf-value">MT ${(a.price*(1-COMMISSION)).toFixed(0)}</div></div>
+        <div class="pf"><div class="pf-label">Descrição pública</div><div class="pf-value">${escHtml(a.desc)}</div></div>
+        <div style="background:rgba(255,94,132,.08);border:1px solid rgba(255,94,132,.2);border-radius:8px;padding:.75rem;margin-top:.5rem;">
+          <div style="font-size:11px;color:var(--accent2);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.5rem;">🔒 Dados privados (só admin vê)</div>
+          <div class="pf"><div class="pf-label">Login / Email</div><div class="pf-secret">${escHtml(a.login||'—')}</div></div>
+          <div class="pf"><div class="pf-label">Palavra-passe</div><div class="pf-secret">${escHtml(a.loginpass||'—')}</div></div>
+          <div class="pf" style="margin-bottom:0;"><div class="pf-label">📞 Contacto vendedor</div><div class="pf-secret">${escHtml(a.phone||'—')}</div></div>
+        </div>
+      </div>
+      
+      <!-- CONTROLO DO ADM MODIFICADO -->
+      ${a.status==='pending'?`
+      <div class="pending-actions">
+        <button class="btn btn-green btn-sm" style="flex:1;" onclick="approveAcc(${a.id})">✅ Aprovar</button>
+        <button class="btn btn-red btn-sm" style="flex:1;" onclick="rejectAcc(${a.id})">❌ Rejeitar</button>
+      </div>`:''}
+      
+      ${a.status==='approved'?`
+      <div class="pending-actions">
+        <button class="btn btn-gold btn-sm" style="flex:1;" onclick="markSold(${a.id})">💰 Vendida</button>
+        <button class="btn btn-red btn-sm" style="padding:.4rem .6rem;" onclick="deleteAccPermanently(${a.id})" title="Apagar Publicação">🗑️ Apagar</button>
+      </div>`:''}
+
+      ${a.status==='sold'?`
+      <div class="pending-actions">
+        <button class="btn btn-red btn-sm" style="flex:1;" onclick="deleteAccPermanently(${a.id})">🗑️ Apagar Histórico de Venda</button>
+      </div>`:''}
+    </div>`).join('');
+}
+
+function approveAcc(id){
+  const accs=getAccounts();
+  const a=accs.find(x=>x.id===id);
+  if(a){a.status='approved';saveAccounts(accs);renderAdmin();renderShop();showToast('✅ Conta aprovada!');}
+}
+
+function rejectAcc(id){
+  if(!confirm('Rejeitar e apagar esta conta pendente?'))return;
+  saveAccounts(getAccounts().filter(x=>x.id!==id));
+  renderAdmin();showToast('❌ Rejeitada e removida.');
+}
+
+// FUNÇÃO PARA APAGAR COMPLETAMENTE DE QUALQUER ABA
+function deleteAccPermanently(id){
+  if(!confirm('Tens a certeza que queres APAGAR esta publicação permanentemente do sistema?'))return;
+  saveAccounts(getAccounts().filter(x=>x.id!==id));
+  renderAdmin();
+  renderShop();
+  showToast('🗑️ Publicação eliminada permanentemente!');
+}
+
+function markSold(id){
+  const accs=getAccounts();
+  const a=accs.find(x=>x.id===id);
+  if(a){a.status='sold';saveAccounts(accs);renderAdmin();renderShop();showToast('💰 Marcada como vendida!');}
+}
+
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function openModal(id){document.getElementById(id).classList.add('open');document.body.style.overflow='hidden';}
+function closeModal(id){document.getElementById(id).classList.remove('open');document.body.style.overflow='';}
+document.querySelectorAll('.modal-overlay').forEach(o=>{o.addEventListener('click',function(e){if(e.target===this)closeModal(this.id);});});
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+function timeAgo(ts){const d=Date.now()-ts;if(d<60000)return 'agora mesmo';if(d<3600000)return Math.floor(d/60000)+' min atrás';if(d<86400000)return Math.floor(d/3600000)+'h atrás';return Math.floor(d/86400000)+'d atrás';}
+function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+seedIfEmpty();
+renderShop();
+</script>
+</body>
+</html>
